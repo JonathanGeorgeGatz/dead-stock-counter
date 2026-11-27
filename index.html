@@ -2,89 +2,300 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Dead Stock Counter</title>
+<meta name="description" content="Free, offline dead stock counter: your inventory and sales exports in — dead stock, slow movers, carrying cost and markdown recovery, at cost.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='10' width='56' height='44' rx='5' fill='%236b4426'/%3E%3Crect x='10' y='16' width='44' height='32' rx='3' fill='%238a5a33'/%3E%3Crect x='22' y='22' width='20' height='10' rx='1.5' fill='%23d6b25e'/%3E%3Crect x='25' y='25' width='14' height='4' fill='%23fbf3e1'/%3E%3Crect x='26' y='38' width='12' height='4' rx='2' fill='%23d6b25e'/%3E%3C/svg%3E">
+<!-- IDENTITY: "Card Catalog / Archive" — oak/walnut cabinet band, brass label holders, typed index cards with punch holes,
+     drawer-front hero, every SKU filed as a card in a drawer. Typewriter mono + classic serif. (11-27 identity rule) -->
 <style>
-:root{--ink:#1D2A2E;--dim:#5E7078;--line:#CBD8DC;--paper:#F2F6F7;--panel:#FFFFFF;--acc:#1F7A8C;--sig:#C77D3A;--warn:#A4312A;--ok:#2F6B4F;
---mono:"SF Mono",Menlo,Consolas,monospace;--sans:-apple-system,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--sans);padding:26px 30px 60px}
-h1{font-size:26px;letter-spacing:-.01em}
-h1 small{font-size:14px;color:var(--dim);font-weight:400;margin-left:10px}
-.sub{color:var(--dim);font-size:14px;margin:4px 0 16px}
-#banner{display:none;background:var(--warn);color:#fff;font-weight:800;font-size:19px;padding:12px 18px;border-radius:10px;margin:0 0 16px}
-.wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
-textarea{width:100%;height:120px;font:12px/1.4 var(--mono);border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--panel);color:var(--ink)}
-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:block;margin-bottom:5px}
-.bar{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
-.bar .f{display:flex;flex-direction:column;gap:5px}
-input[type=number]{font:15px var(--sans);padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:96px}
-button{font:15px/1 var(--sans);font-weight:700;padding:11px 20px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-.note{font-size:13px;color:var(--dim)}
-#fict{display:none;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--sig);border:1px solid var(--sig);border-radius:7px;padding:4px 10px}
-#asof{font-size:13px;color:var(--dim);margin:0 0 10px}
-#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 20px}
-.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.tile .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.tile .v{font-size:29px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums;padding:2px 0}
-.tile .s{font-size:12px;color:var(--dim);margin-top:3px}
-.tile.acc .v{color:var(--acc)} .tile.warn .v{color:var(--warn)} .tile.sig .v{color:var(--sig)}
-section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
-section h2{font-size:17px;margin-bottom:4px}
-section .why{font-size:13px;color:var(--dim);margin-bottom:10px}
+:root{
+  --bg:#eee5d3; --bg2:#e6dbc5; --card:#fcf7ea; --card-2:#f5eedb; --ink:#2b2118; --mute:#6a5a48; --dim:#968572; --line:#d9ccb2; --line-2:#e8dec9;
+  --oak:#b07a45; --walnut:#5b3a22; --walnut-2:#3f2716; --brass:#c9a24f; --brass-2:#e4c97f;
+  --green:#2f5d46; --green-ink:#ffffff; --green-soft:#dfe9df;
+  --red:#a3312a; --red-bg:#f6e2dc; --amber:#a8650f; --amber-bg:#f6e7cc; --ok:#2f6b4f; --ok-bg:#e2eedf; --out:#8b8172;
+  --tw:"Courier Prime","Courier New",Courier,ui-monospace,"SF Mono",Menlo,monospace;
+  --serif:"Baskerville","Libre Baskerville","Big Caslon","Hoefler Text","Book Antiqua",Palatino,Georgia,serif;
+  --sans:-apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --cardshadow:0 1px 0 rgba(91,58,34,.08),0 6px 14px -8px rgba(63,39,22,.35);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#1a120c; --bg2:#20160e; --card:#2b2017; --card-2:#33271c; --ink:#f1e6d0; --mute:#c4b296; --dim:#8f7d66; --line:#46372a; --line-2:#3a2d21;
+  --green:#7cc29b; --green-ink:#10241a; --green-soft:#1f3328;
+  --red:#ef8576; --red-bg:#3a1c17; --amber:#e8a94e; --amber-bg:#36260f; --ok:#7cc29b; --ok-bg:#1d3226; --out:#8f7d66;
+  --cardshadow:0 1px 0 rgba(0,0,0,.3),0 8px 18px -8px rgba(0,0,0,.7);}}
+:root[data-theme=dark]{
+  --bg:#1a120c; --bg2:#20160e; --card:#2b2017; --card-2:#33271c; --ink:#f1e6d0; --mute:#c4b296; --dim:#8f7d66; --line:#46372a; --line-2:#3a2d21;
+  --green:#7cc29b; --green-ink:#10241a; --green-soft:#1f3328;
+  --red:#ef8576; --red-bg:#3a1c17; --amber:#e8a94e; --amber-bg:#36260f; --ok:#7cc29b; --ok-bg:#1d3226; --out:#8f7d66;
+  --cardshadow:0 1px 0 rgba(0,0,0,.3),0 8px 18px -8px rgba(0,0,0,.7);}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 28px}}
+/* the cabinet band: wood grain, brass */
+.cab{color:#f6ead2;padding-bottom:34px;border-bottom:6px solid var(--walnut-2);
+  background:
+   repeating-linear-gradient(92deg,rgba(255,255,255,.035) 0 2px,transparent 2px 9px),
+   repeating-linear-gradient(88deg,rgba(0,0,0,.07) 0 1px,transparent 1px 23px),
+   linear-gradient(180deg,#6e4728 0%,#5b3a22 55%,#4a2e1a 100%)}
+.nav{display:flex;align-items:center;gap:12px;height:62px}
+.plate{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,var(--brass-2),var(--brass));color:#3b2a12;border-radius:4px;padding:5px 12px 5px 8px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 4px rgba(0,0,0,.35);font:700 13.5px var(--tw);letter-spacing:.02em;white-space:nowrap}
+.plate i{width:16px;height:12px;border:2px solid #3b2a12;border-radius:2px;display:block;position:relative}
+.plate i:after{content:"";position:absolute;left:3px;right:3px;bottom:2px;height:2px;background:#3b2a12;border-radius:1px}
+.sp{flex:1}
+.offline{font:700 12px var(--tw);color:#f3ddb0;border:1px dashed rgba(243,221,176,.45);border-radius:3px;padding:4px 9px;white-space:nowrap}
+.nav a{color:rgba(246,234,210,.8);text-decoration:none;font:600 14px var(--sans);white-space:nowrap}
+.nav a:hover{color:#fff}
+.tbtn{appearance:none;border:1px solid rgba(246,234,210,.35);background:rgba(0,0,0,.12);color:#f6ead2;border-radius:4px;padding:6px 11px;font:700 14px var(--sans);cursor:pointer}
+@media(max-width:680px){.hide-s{display:none}}
+.herogrid{display:grid;gap:26px;align-items:center;padding-top:20px}
+@media(min-width:900px){.herogrid{grid-template-columns:1.2fr 1fr}}
+.eyebrow{font:700 12.5px var(--tw);letter-spacing:.12em;text-transform:uppercase;color:var(--brass-2)}
+h1{font:700 clamp(32px,4.8vw,52px)/1.06 var(--serif);letter-spacing:-.015em;margin:10px 0 14px}
+h1 em{font-style:italic;color:var(--brass-2)}
+.sub{color:rgba(246,234,210,.82);font-size:17px;max-width:56ch;margin:0}
+/* signature 1: the drawer front */
+.drawer{position:relative;border-radius:8px;padding:26px 26px 22px;max-width:440px;width:100%;justify-self:center;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 3px,transparent 3px 11px),linear-gradient(180deg,#a8723f,#8a5a31);
+  box-shadow:inset 0 0 0 3px rgba(63,39,22,.55),inset 0 0 0 9px rgba(255,255,255,.06),inset 0 0 0 10px rgba(63,39,22,.45),0 22px 40px -22px rgba(0,0,0,.8);text-align:center}
+.drawer .holder{margin:0 auto;max-width:300px;background:linear-gradient(180deg,var(--brass-2),var(--brass));padding:7px;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 3px rgba(0,0,0,.35)}
+.drawer .label{background:#fbf3e1;color:#2b2118;border-radius:2px;padding:10px 12px 8px;font-family:var(--tw)}
+.drawer .label small{display:block;font:700 11px var(--tw);letter-spacing:.14em;text-transform:uppercase;color:#7a6650}
+.drawer .label b{display:block;font:700 clamp(28px,4vw,38px)/1.15 var(--tw);letter-spacing:-.02em;margin-top:4px;font-variant-numeric:tabular-nums}
+.drawer .label span{display:block;font:12.5px var(--tw);color:#6a5a48;margin-top:2px}
+.drawer .pull{width:120px;height:22px;margin:20px auto 2px;border-radius:0 0 60px 60px;border:5px solid var(--brass);border-top:0;box-shadow:0 3px 3px rgba(0,0,0,.35)}
+.drawer .callno{font:700 12px var(--tw);color:rgba(251,243,225,.75);letter-spacing:.1em;margin-top:8px}
+/* intake: index cards */
+.intake{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:-16px;position:relative}
+@media(min-width:820px){.intake{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.icard{position:relative;background:var(--card);border-radius:4px;box-shadow:var(--cardshadow);padding:16px 18px 30px;font-family:var(--tw)}
+.icard:nth-child(1){transform:rotate(-.6deg)} .icard:nth-child(2){transform:rotate(.5deg)}
+.icard:after{content:"";position:absolute;left:50%;bottom:9px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.icard .top{display:flex;justify-content:space-between;gap:8px;font:700 12px var(--tw);color:var(--dim);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:10px}
+.drop{position:relative;display:block;border:1.5px dashed var(--oak);border-radius:3px;padding:14px;cursor:pointer;background:var(--card-2);transition:background .15s,border-color .15s}
+.drop:hover,.drop.over{background:var(--green-soft);border-color:var(--green)}
+.drop.loaded{border-style:solid;border-color:var(--green)}
+.drop strong{display:block;font:700 15px var(--tw)}
+.drop .hint{display:block;font:13px var(--sans);color:var(--mute);margin-top:2px}
+.drop .cols{display:block;font:12px var(--tw);color:var(--dim);margin-top:6px}
+.drop .state{display:block;font:700 13px var(--tw);color:var(--ok);margin-top:6px}
+.drop .state:empty{display:none}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:2px solid var(--green);outline-offset:2px}
+details.paste{margin-top:10px}
+details.paste summary{cursor:pointer;font:700 12.5px var(--tw);color:var(--mute)}
+textarea{width:100%;height:110px;margin-top:8px;font:12px/1.4 var(--tw);border:1px solid var(--line);border-radius:3px;padding:8px;background:var(--card-2);color:var(--ink);resize:vertical}
+/* dials + actions: a "checkout desk" row */
+.desk{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:22px}
+@media(min-width:980px){.desk{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch}}
+.dials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+@media(min-width:620px){.dials{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dial{background:var(--card);border-radius:4px;box-shadow:var(--cardshadow);padding:10px 12px;border-top:4px solid var(--oak);display:flex;flex-direction:column;gap:4px}
+.dial label{font:700 11px var(--tw);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.dial input{font:700 18px var(--tw);color:var(--ink);background:transparent;border:0;border-bottom:1.5px dotted var(--dim);padding:2px 0;width:100%;border-radius:0}
+.dial input:focus{outline:none;border-bottom-color:var(--green)}
+.dial .u{font:12px var(--tw);color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border-radius:4px;box-shadow:var(--cardshadow);padding:12px}
+.btn{appearance:none;border:1.5px solid var(--walnut);background:transparent;color:var(--ink);border-radius:3px;padding:10px 14px;font:700 14px var(--tw);cursor:pointer;letter-spacing:.01em}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--green-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost:hover{background:var(--card-2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:root[data-theme=dark] .btn{border-color:var(--line)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{border-color:var(--line)}}
+:root[data-theme=dark] .btn.primary{border-color:var(--green)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.primary{border-color:var(--green)}}
+.actions .note{flex-basis:100%;font:12.5px var(--tw);color:var(--dim)}
+#msg{display:none;margin-top:14px;background:var(--amber-bg);border-left:5px solid var(--amber);border-radius:3px;padding:10px 14px;font:13.5px var(--tw);color:var(--ink)}
+#fict{display:none;font:700 11.5px var(--tw);letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px dashed var(--amber);border-radius:3px;padding:2px 8px;margin-left:6px}
+/* results */
+.empty{margin-top:28px;background:var(--card);border-radius:4px;box-shadow:var(--cardshadow);padding:40px 20px 46px;text-align:center;font-family:var(--tw);color:var(--mute);position:relative}
+.empty:after{content:"";position:absolute;left:50%;bottom:12px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.empty b{display:block;font:700 19px var(--serif);color:var(--ink);margin-bottom:6px}
+#banner{display:none;margin:28px 0 0;position:relative;overflow:hidden;background:var(--red-bg);border:2px solid var(--red);border-radius:4px;padding:16px 18px 16px 18px;font:700 18px var(--tw);color:var(--red)}
+#banner:before{content:"WITHDRAWN";display:block;font:700 11px var(--tw);letter-spacing:.2em;color:var(--red);opacity:.8;margin-bottom:4px}
+#okcard{display:none;margin:28px 0 0;background:var(--ok-bg);border-left:6px solid var(--ok);border-radius:4px;padding:12px 16px;font:14px var(--tw);color:var(--ink)}
+#okcard b{color:var(--ok)}
+#asof{font:13px var(--tw);color:var(--mute);margin:16px 0 12px}
+#tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:960px){#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{position:relative;background:var(--card);border-radius:4px;box-shadow:var(--cardshadow);padding:14px 16px 16px;min-width:0;font-family:var(--tw)}
+.tile:nth-child(1){transform:rotate(-.5deg)} .tile:nth-child(2){transform:rotate(.35deg)} .tile:nth-child(3){transform:rotate(-.25deg)} .tile:nth-child(4){transform:rotate(.45deg)}
+.tile .k{font:700 11px var(--tw);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);padding-bottom:5px}
+.tile .v{font:700 clamp(21px,2.6vw,28px)/1.2 var(--tw);margin-top:8px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;overflow-wrap:anywhere}
+.tile .s{font:12.5px/1.45 var(--tw);color:var(--mute);margin-top:4px}
+.tile.warn .v{color:var(--red)} .tile.sig .v{color:var(--amber)} .tile.acc .v{color:var(--green)}
+/* signature 2: the drawer of cards */
+.tray{margin-top:22px;background:linear-gradient(180deg,#7a4f2c,#5b3a22);border-radius:6px;padding:14px 16px 0;box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 14px 26px -18px rgba(0,0,0,.7)}
+.tray .th{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;color:#f6ead2;font:700 13px var(--tw);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px}
+.tray .th span{font-weight:400;text-transform:none;letter-spacing:0;color:rgba(246,234,210,.75);font-size:12.5px}
+.cards{display:flex;align-items:flex-end;gap:3px;height:120px;padding:0 2px;overflow:hidden}
+.cards i{flex:1 1 0;min-width:4px;background:#fbf3e1;border-radius:3px 3px 0 0;position:relative;box-shadow:-1px 0 0 rgba(0,0,0,.12)}
+.cards i:before{content:"";position:absolute;left:18%;right:18%;top:0;height:7px;border-radius:2px 2px 0 0}
+.cards i.DEAD:before{background:#c0392b} .cards i.SLOW:before{background:#d08a1e} .cards i.HEALTHY:before{background:#3f8a63} .cards i.OUT:before{background:#9b8f7e}
+.cards i.DEAD{background:#f7dcd5} .cards i.SLOW{background:#f8ebcf}
+.tray .lg{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 0 12px;font:12.5px var(--tw);color:rgba(246,234,210,.9)}
+.tray .lg s{display:inline-block;width:12px;height:8px;border-radius:2px;margin-right:6px;text-decoration:none;vertical-align:0}
+/* sections: brass label on a drawer edge, then typed cards */
+.sec{margin-top:32px}
+.lab{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(180deg,var(--brass-2),var(--brass));padding:5px;border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.3)}
+.lab h2{margin:0;background:#fbf3e1;color:#2b2118;font:700 15px var(--tw);letter-spacing:.02em;padding:4px 12px;border-radius:2px}
+.lab .n{font:700 12px var(--tw);color:#3b2a12;padding-right:6px}
+.why{font:13.5px var(--sans);color:var(--mute);margin:10px 0 10px}
+.tablecard{background:var(--card);border-radius:4px;box-shadow:var(--cardshadow);overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);text-align:left;padding:5px 8px;border-bottom:2px solid var(--line)}
-td{padding:6px 8px;border-top:1px solid #E2EBEE;font-variant-numeric:tabular-nums;vertical-align:top}
-td.n,th.n{text-align:right}
-.chip{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:1px}
-.chip.never{color:#fff;background:var(--warn)}
-.chip.nullcover{color:#fff;background:var(--sig)}
-.chip.out{color:var(--dim);background:#E2EBEE}
-#recon{font:13.5px/1.7 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
-#recon .ok{color:var(--ok);font-weight:700} #recon .bad{color:var(--warn);font-weight:700}
-footer{margin-top:24px;font-size:12.5px;color:var(--dim)}
-@media (max-width:900px){#tiles{grid-template-columns:repeat(2,1fr)}.wrap{grid-template-columns:1fr}}
-</style></head><body>
-<h1>The Dead Stock Counter <small>the cash on your shelves that stopped being inventory</small></h1>
-<div class="sub">Everything runs in this page. Nothing you paste leaves your machine, and the page sells nothing for you — it counts, you decide. <span id="fict">fictional sample data</span></div>
-<div id="banner"></div>
-<div class="wrap">
-  <div><label>your inventory (CSV: SKU, Item, Category, On Hand, Unit Cost, Unit Price)</label><textarea id="icsv" spellcheck="false"></textarea></div>
-  <div><label>your sales (CSV: Date, SKU, Qty — a negative Qty is a return)</label><textarea id="scsv" spellcheck="false"></textarea></div>
-</div>
-<div class="bar">
-  <button id="sample">Load the sample shop</button>
-  <button id="go" class="primary">Count it</button>
-  <div class="f"><label for="s_dead">dead after (days)</label><input id="s_dead" type="number" value="90" min="7" step="1"></div>
-  <div class="f"><label for="s_slow">slow at (months of cover)</label><input id="s_slow" type="number" value="6" min="1" step="1"></div>
-  <div class="f"><label for="s_carry">carrying cost %/yr</label><input id="s_carry" type="number" value="25.0" min="0" step="0.1"></div>
-  <div class="f"><label for="s_md">markdown %</label><input id="s_md" type="number" value="30.0" min="0" max="90" step="0.1"></div>
-  <button id="dl">Download the count (CSV)</button>
-</div>
-<div id="out" style="display:none">
-<div id="asof"></div>
-<div id="tiles">
-  <div class="tile warn"><div class="k">Dead stock, at cost</div><div class="v" id="t_dead">—</div><div class="s" id="t_dead_s"></div></div>
-  <div class="tile sig"><div class="k">Share of the shelf</div><div class="v" id="t_pct">—</div><div class="s" id="t_pct_s"></div></div>
-  <div class="tile"><div class="k">Carrying it costs</div><div class="v" id="t_carry">—</div><div class="s" id="t_carry_s"></div></div>
-  <div class="tile acc"><div class="k">A markdown recovers</div><div class="v" id="t_rec">—</div><div class="s" id="t_rec_s"></div></div>
-</div>
-<section><h2>Dead stock, worst first</h2>
-<div class="why" id="deadwhy"></div>
-<table><thead><tr><th>SKU</th><th>Item</th><th class="n">On hand</th><th class="n">Cash at cost</th><th class="n">Last sale</th><th class="n">Quiet for</th></tr></thead><tbody id="deadT"></tbody></table></section>
-<section><h2>Slow movers</h2>
-<div class="why" id="slowwhy"></div>
-<table><thead><tr><th>SKU</th><th>Item</th><th class="n">On hand</th><th class="n">Cash at cost</th><th class="n">Sold, last 90 d</th><th class="n">Cover at this pace</th></tr></thead><tbody id="slowT"></tbody></table></section>
-<section><h2>Where the stuck cash sits</h2>
-<div class="why">Dead + slow cash by category, at cost.</div>
-<table><thead><tr><th>Category</th><th class="n">Stuck cash</th><th class="n">All stock, at cost</th><th class="n">SKUs</th></tr></thead><tbody id="catT"></tbody></table></section>
-<section><h2>The rest of the shelf</h2>
-<div class="why" id="restwhy"></div></section>
-<section><h2>Rows this page refused</h2>
-<div class="why">A row that can't be trusted is refused and listed with its reason — never silently swallowed.</div>
-<table><thead><tr><th>File</th><th class="n">Row</th><th>SKU</th><th>Reason</th></tr></thead><tbody id="refT"></tbody></table></section>
-<div id="recon"></div>
-</div>
-<footer>The Dead Stock Counter · built on "Build It With AI" · one file, no internet, no account. The sample shop (Foxglove Home &amp; Garden) is fictional.</footer>
+th{font:700 11px var(--tw);letter-spacing:.07em;text-transform:uppercase;color:var(--dim);text-align:left;padding:10px 12px;border-bottom:1.5px solid var(--line);white-space:nowrap;background:var(--card-2)}
+td{padding:9px 12px;border-top:1px solid var(--line-2);vertical-align:top;font-variant-numeric:tabular-nums}
+td:first-child{font:700 12.5px var(--tw);color:var(--mute);white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap}
+#refT td:nth-child(3){white-space:nowrap;font-family:var(--tw);font-size:13px}
+td.n{font-family:var(--tw);font-size:13.5px}
+tbody tr:hover td{background:var(--card-2)}
+@media(max-width:700px){.tablecard table{min-width:600px}}
+.chip{display:inline-block;white-space:nowrap;font:700 10.5px var(--tw);letter-spacing:.06em;text-transform:uppercase;border-radius:2px;padding:1px 6px;margin-left:6px;vertical-align:1px;border:1px solid}
+.chip.never{color:var(--red);border-color:var(--red);background:var(--red-bg)}
+.chip.nullcover{color:var(--amber);border-color:var(--amber);background:var(--amber-bg)}
+.chip.out{color:var(--dim);border-color:var(--line)}
+.stamp{display:inline-block;font:700 12px var(--tw);color:#5b4a9e;border:1.5px solid #5b4a9e;border-radius:2px;padding:0 5px;transform:rotate(-2deg);opacity:.9}
+:root[data-theme=dark] .stamp{color:#b3a6f0;border-color:#b3a6f0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .stamp{color:#b3a6f0;border-color:#b3a6f0}}
+.note{font:13px var(--tw);color:var(--dim)}
+.grid2{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:980px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.restcard{background:var(--card);border-radius:4px;box-shadow:var(--cardshadow);padding:14px 16px;font:14px/1.6 var(--sans);color:var(--ink)}
+.restcard .why{margin:0}
+/* self-audit: the checkout slip */
+#recon{background:var(--card);border-radius:4px;box-shadow:var(--cardshadow);padding:4px 0}
+#recon .row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:8px 14px;border-top:1px dashed var(--line)}
+#recon .row:first-child{border-top:0}
+#recon .k{font:700 11.5px var(--tw);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+#recon .t{font:13px var(--tw);color:var(--mute)}
+#recon .ok,#recon .bad{font:700 11.5px var(--tw);padding:2px 7px;border-radius:2px;white-space:nowrap}
+#recon .ok{color:var(--ok);background:var(--ok-bg)} #recon .bad{color:var(--red);background:var(--red-bg)}
+@media(max-width:560px){#recon .row{grid-template-columns:minmax(0,1fr) auto}#recon .k{grid-column:1/-1}}
+.hidden{display:none}
+footer{margin-top:44px;padding:26px 0 50px;border-top:3px double var(--line);font:13px/1.6 var(--tw);color:var(--dim);display:grid;gap:6px}
+footer a{color:var(--mute)}
+.fade{animation:fade .35s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.icard,.tile{transform:none!important}}
+@media print{.cab .nav,.intake,.desk,footer a,.drawer .pull{display:none!important}.cab{background:#fff;color:#000;border:0;padding:0}.sub{color:#333}.drawer{display:none} body{background:#fff;color:#000}.tile,.tablecard,#recon,.restcard{box-shadow:none;border:1px solid #ccc}.tray{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head>
+<body>
+<header class="cab">
+  <div class="wrap">
+    <nav class="nav">
+      <span class="plate"><i aria-hidden="true"></i>The Dead Stock Counter</span>
+      <span class="offline hide-s">runs offline · files stay on your computer</span>
+      <span class="sp"></span>
+      <a class="hide-s" href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">More free tools</a>
+      <button class="tbtn" id="theme" aria-label="Toggle dark mode">◐</button>
+    </nav>
+    <div class="herogrid">
+      <div>
+        <div class="eyebrow">Build It With AI · Episode 33 · free tool</div>
+        <h1>Find the cash on your shelves that <em>stopped being inventory.</em></h1>
+        <p class="sub">Two exports in — what you stock, what you sold — and every SKU gets filed: dead, slow, healthy or sold out, priced at cost, with what carrying it costs and what a markdown brings back. Nothing is uploaded anywhere.</p>
+      </div>
+      <div class="drawer" aria-live="polite">
+        <div class="holder"><div class="label"><small>Drawer · dead stock, at cost</small><b id="dv_cash">$ —</b><span id="dv_sub">nothing filed yet</span></div></div>
+        <div class="pull" aria-hidden="true"></div>
+        <div class="callno" id="dv_call">EP 33 · DS · 90 DAYS</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="intake">
+    <div class="icard">
+      <div class="top"><span>Card 1 · inventory</span><span>SKU file</span></div>
+      <label class="drop" id="drop_i"><input type="file" id="file_i" accept=".csv,text/csv" aria-label="Choose your inventory CSV">
+        <strong>Drop your inventory CSV here</strong><span class="hint">or click to choose a file</span>
+        <span class="cols">SKU, Item, Category, On Hand, Unit Cost, Unit Price</span><span class="state" id="state_i"></span></label>
+      <details class="paste"><summary>or paste it</summary><textarea id="icsv" spellcheck="false" aria-label="Inventory CSV text"></textarea></details>
+    </div>
+    <div class="icard">
+      <div class="top"><span>Card 2 · sales</span><span>12 months is ideal</span></div>
+      <label class="drop" id="drop_s"><input type="file" id="file_s" accept=".csv,text/csv" aria-label="Choose your sales CSV">
+        <strong>Drop your sales CSV here</strong><span class="hint">or click to choose · a negative Qty is a return</span>
+        <span class="cols">Date, SKU, Qty</span><span class="state" id="state_s"></span></label>
+      <details class="paste"><summary>or paste it</summary><textarea id="scsv" spellcheck="false" aria-label="Sales CSV text"></textarea></details>
+    </div>
+  </div>
+
+  <div class="desk">
+    <div class="dials">
+      <div class="dial"><label for="s_dead">Dead after</label><input id="s_dead" type="number" value="90" min="7" step="1"><span class="u">days with no sale</span></div>
+      <div class="dial"><label for="s_slow">Slow at</label><input id="s_slow" type="number" value="6" min="1" step="1"><span class="u">months of cover</span></div>
+      <div class="dial"><label for="s_carry">Carrying cost</label><input id="s_carry" type="number" value="25.0" min="0" step="0.1"><span class="u">% a year</span></div>
+      <div class="dial"><label for="s_md">Markdown</label><input id="s_md" type="number" value="30.0" min="0" max="90" step="0.1"><span class="u">% off retail</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="sample">Try the sample business</button>
+      <button class="btn ghost" id="go">Count it</button>
+      <button class="btn ghost" id="dl" disabled>Download findings (CSV)</button>
+      <button class="btn ghost" id="print" disabled>Print</button>
+      <div class="note">Sample: Foxglove Home &amp; Garden · 43 SKUs · 12 months of sales<span id="fict">fictional sample data</span></div>
+    </div>
+  </div>
+  <div id="msg" role="status"></div>
+
+  <div class="empty fade" id="empty"><b>The drawer is empty</b>Drop in both files, or press “Try the sample business” to see every SKU filed on made-up data.</div>
+
+  <div id="banner" role="alert"></div>
+  <div id="okcard"></div>
+
+  <div id="out" style="display:none">
+    <div id="asof"></div>
+    <div id="tiles">
+      <div class="tile warn"><div class="k">Dead stock, at cost</div><div class="v" id="t_dead">—</div><div class="s" id="t_dead_s"></div></div>
+      <div class="tile sig"><div class="k">Share of the shelf</div><div class="v" id="t_pct">—</div><div class="s" id="t_pct_s"></div></div>
+      <div class="tile"><div class="k">Carrying it costs</div><div class="v" id="t_carry">—</div><div class="s" id="t_carry_s"></div></div>
+      <div class="tile acc"><div class="k">A markdown recovers</div><div class="v" id="t_rec">—</div><div class="s" id="t_rec_s"></div></div>
+    </div>
+
+    <div class="tray rsec fade">
+      <div class="th">The drawer: every SKU on file<span>one card per SKU, sorted by class · card height = cash at cost</span></div>
+      <div class="cards" id="cards" role="img" aria-label="Every SKU as an index card"></div>
+      <div class="lg"><span><s style="background:#c0392b"></s>dead</span><span><s style="background:#d08a1e"></s>slow</span><span><s style="background:#3f8a63"></s>healthy</span><span><s style="background:#9b8f7e"></s>sold out</span></div>
+    </div>
+
+    <section class="sec rsec"><div class="lab"><h2>Dead stock, worst first</h2><span class="n" id="n_dead"></span></div>
+      <div class="why" id="deadwhy"></div>
+      <div class="tablecard"><table><thead><tr><th>SKU</th><th>Item</th><th class="n">On hand</th><th class="n">Cash at cost</th><th class="n">Last sale</th><th class="n">Quiet for</th></tr></thead><tbody id="deadT"></tbody></table></div></section>
+
+    <section class="sec rsec"><div class="lab"><h2>Slow movers</h2><span class="n" id="n_slow"></span></div>
+      <div class="why" id="slowwhy"></div>
+      <div class="tablecard"><table><thead><tr><th>SKU</th><th>Item</th><th class="n">On hand</th><th class="n">Cash at cost</th><th class="n">Sold, last 90 d</th><th class="n">Cover at this pace</th></tr></thead><tbody id="slowT"></tbody></table></div></section>
+
+    <div class="grid2">
+      <section class="sec rsec"><div class="lab"><h2>Where the stuck cash sits</h2></div>
+        <div class="why">Dead + slow cash by category, at cost.</div>
+        <div class="tablecard"><table><thead><tr><th>Category</th><th class="n">Stuck cash</th><th class="n">All stock, at cost</th><th class="n">SKUs</th></tr></thead><tbody id="catT"></tbody></table></div></section>
+      <section class="sec rsec"><div class="lab"><h2>The rest of the shelf</h2></div>
+        <div class="why">&nbsp;</div>
+        <div class="restcard"><div class="why" id="restwhy"></div></div></section>
+    </div>
+
+    <div class="grid2">
+      <section class="sec rsec"><div class="lab"><h2>Rows it refused</h2><span class="n" id="n_ref"></span></div>
+        <div class="why">A row that can't be trusted is refused and listed with its reason — never silently swallowed.</div>
+        <div class="tablecard"><table><thead><tr><th>File</th><th class="n">Row</th><th>SKU</th><th>Reason</th></tr></thead><tbody id="refT"></tbody></table></div></section>
+      <section class="sec rsec"><div class="lab"><h2>Self-audit</h2><span class="n">every run</span></div>
+        <div class="why">The count checks itself before it shows you anything.</div>
+        <div id="recon"></div></section>
+    </div>
+  </div>
+
+  <footer>
+    <div>It counts; it does not forecast. Seasonal stock you're holding on purpose will show as slow off-season — the verdicts are arithmetic, the judgment stays yours. It reads your files and changes nothing. Not financial advice.</div>
+    <div>The sample shop (Foxglove Home &amp; Garden) is fictional. Prompts, sample files, an independent Python checker and both wrong drafts ship in the same folder.</div>
+    <div>Made on <a href="https://www.youtube.com/@jonathangatz" target="_blank" rel="noopener">Build It With AI</a> · <a href="https://jonathangeorgegatz.github.io/tools/" target="_blank" rel="noopener">all the free tools</a></div>
+  </footer>
+</main>
 <script>// The Dead Stock Counter — final engine (Episode 33). All money in integer cents; dates as
 // integer serial days (civil-from-days); every division through halfUpDiv so two
 // implementations cannot drift. window.DS.count(invCsv, salesCsv, settings) -> report.
@@ -336,6 +547,7 @@ const money=c=>(c<0?"-$":"$")+Math.abs(c/100).toLocaleString("en-US",{minimumFra
 const pctT=t=>Math.floor(t/10)+"."+(t%10)+"%";
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
 let LAST=null;
+function say(t){const m=$("msg");if(!t){m.style.display="none";m.textContent="";return;}m.textContent=t;m.style.display="block";}
 function settings(){
   const ct=Math.round((parseFloat($("s_carry").value)||0)*10);
   const md=Math.round((parseFloat($("s_md").value)||0)*10);
@@ -343,22 +555,27 @@ function settings(){
           slow_months:Math.max(1,Math.round(parseFloat($("s_slow").value)||6)),
           carry_tenths:ct<0?0:ct, md_tenths:md<0?0:(md>900?900:md)};
 }
+function resetDrawer(sub){$("dv_cash").textContent="$ —";$("dv_sub").textContent=sub;}
 function run(){
   const i=$("icsv").value,s=$("scsv").value;
-  if(!i.trim()||!s.trim()){alert("Paste both files (or load the sample shop).");return;}
+  if(!i.trim()||!s.trim()){say("Drop in both files (or press “Try the sample business”).");return false;}
   let R;
-  try{R=window.DS.count(i,s,settings());}catch(e){alert(e.message);return;}
+  try{R=window.DS.count(i,s,settings());}catch(e){say(e.message);return false;}
+  say("");
   LAST=R;
+  $("empty").classList.add("hidden");
   $("out").style.display="block";
+  $("dl").disabled=$("print").disabled=false;
   const b=$("banner");
   const show=R.recon.trusted;
   if(!show){b.style.display="block";b.textContent=R.recon.banner;}
   else b.style.display="none";
   // the narrated behaviour IS the page's behaviour: an untrusted run shows the banner and nothing else
   for(const id of ["asof","tiles"]) $(id).style.display=show?"":"none";
-  for(const el of document.querySelectorAll("section")) el.style.display=show?"":"none";
+  for(const el of document.querySelectorAll("#out .rsec")) el.style.display=show?"":"none";
   $("recon").style.display=show?"":"none";
-  if(!show){window.__done=true;return;}
+  $("okcard").style.display="none";
+  if(!show){$("dl").disabled=true;resetDrawer("withheld — do not trust this count");$("dv_call").textContent="WITHDRAWN";window.__done=true;return true;}
   $("asof").textContent="As of "+R.asOfText+" — the latest date in your sales file. This page has no clock of its own.";
   $("t_dead").textContent=money(R.money.deadCash);
   $("t_dead_s").textContent=R.counts.dead+" SKUs, "+R.counts.neverSold+" never sold once";
@@ -368,12 +585,20 @@ function run(){
   $("t_carry_s").textContent="on dead + slow cash at "+pctT(R.settings.carry_tenths).slice(0,-1)+"% a year · dead alone "+money(R.money.carryMonthlyDead)+"/mo";
   $("t_rec").textContent=money(R.money.recoverNow);
   $("t_rec_s").textContent="all dead stock at "+pctT(R.settings.md_tenths).slice(0,-1)+"% off its retail of "+money(R.money.deadRetail);
+  // signature: drawer front + okcard
+  $("dv_cash").textContent=money(R.money.deadCash);
+  $("dv_sub").textContent=R.counts.dead+" dead SKUs · "+pctT(R.deadCashPct_tenths)+" of the shelf";
+  $("dv_call").textContent="EP 33 · DS · "+R.settings.dead_days+" DAYS · AS OF "+R.asOfText;
+  $("okcard").innerHTML="<b>The count ties.</b> "+R.counts.dead+" dead SKUs hold "+money(R.money.deadCash)+" at cost; dead + slow tie up "+pctT(R.tiedPct_tenths)+" of "+money(R.money.totalCash)+" on the shelf.";
+  $("okcard").style.display="block";
   $("deadwhy").textContent="No sale in "+R.settings.dead_days+" days (returns are not sales). "+R.counts.dead+" SKUs holding "+money(R.money.deadCash)+" at cost.";
   const deads=R.skus.filter(l=>l.class==="DEAD");
+  $("n_dead").textContent=deads.length+" cards";
   $("deadT").innerHTML=deads.map(l=>{
     const chip=l.lastSaleText===null?' <span class="chip never">never sold</span>':"";
-    return `<tr><td>${esc(l.sku)}</td><td>${esc(l.item)}${chip}</td><td class="n">${l.onHand}</td><td class="n"><b>${money(l.cash)}</b></td><td class="n">${l.lastSaleText===null?"—":l.lastSaleText}</td><td class="n">${l.daysSince===null?"the whole file":l.daysSince+" days"}</td></tr>`;}).join("");
+    return `<tr><td>${esc(l.sku)}</td><td>${esc(l.item)}${chip}</td><td class="n">${l.onHand}</td><td class="n"><b>${money(l.cash)}</b></td><td class="n">${l.lastSaleText===null?"—":'<span class="stamp">'+l.lastSaleText+'</span>'}</td><td class="n">${l.daysSince===null?"the whole file":l.daysSince+" days"}</td></tr>`;}).join("");
   const slows=R.skus.filter(l=>l.class==="SLOW");
+  $("n_slow").textContent=slows.length+" cards";
   $("slowwhy").textContent="Still selling, but at the last-90-day pace the shelf holds "+R.settings.slow_months+"+ months of it. "+slows.length+" SKUs, "+money(R.money.slowCash)+" at cost.";
   $("slowT").innerHTML=slows.map(l=>{
     const cov=l.coverDays===null?'no measurable pace <span class="chip nullcover">net zero in 90 d</span>':l.coverDays+" days";
@@ -382,27 +607,55 @@ function run(){
   $("restwhy").textContent=R.counts.healthy+" SKUs are healthy ("+money(R.money.healthyCash)+" at cost, all under "+R.settings.slow_months+" months of cover) and "+R.counts.out+" are sold out — running out is a different failure, and a different tool's job. "+R.counts.returns+" returns were read as returns, not sales.";
   const refRows=R.refusedInv.map(r=>`<tr><td>inventory.csv</td><td class="n">${r.line}</td><td>${esc(r.sku)}</td><td>${esc(r.reason)}</td></tr>`)
     .concat(R.refusedSales.map(r=>`<tr><td>sales.csv</td><td class="n">${r.line}</td><td>${esc(r.sku)}</td><td>${esc(r.reason)}</td></tr>`));
+  $("n_ref").textContent=(R.refusedInv.length+R.refusedSales.length)+" rows";
   $("refT").innerHTML=refRows.join("")||`<tr><td colspan="4" class="note">Nothing refused.</td></tr>`;
+  // the drawer of cards (signature 2): every SKU, grouped by class, height = cash at cost
+  const order={DEAD:0,SLOW:1,HEALTHY:2,OUT:3};
+  const all=[...R.skus].sort((a,b)=>(order[a.class]??9)-(order[b.class]??9)||b.cash-a.cash);
+  const mx=Math.max(1,...all.map(l=>l.cash));
+  $("cards").innerHTML=all.map(l=>`<i class="${esc(l.class)}" title="${esc(l.sku)} · ${esc(l.item)} · ${money(l.cash)}" style="height:${Math.max(26,Math.round(26+74*l.cash/mx))}%"></i>`).join("");
   const rc=R.recon;
+  const ok=(c,y,n)=>`<span class="${c?"ok":"bad"}">${c?y:n}</span>`;
+  const shareOk=rc.refusedShareInv_tenths<=100&&rc.refusedShareSales_tenths<=100;
   $("recon").innerHTML=
-   `self-audit, run every time\n`+
-   `rows    ${R.counts.invRows} inventory in = ${R.counts.dead} dead + ${R.counts.slow} slow + ${R.counts.healthy} healthy + ${R.counts.out} out + ${R.counts.refusedInv} refused  <span class="${rc.rowsTie?"ok":"bad"}">${rc.rowsTie?"ties":"DOES NOT TIE"}</span>\n`+
-   `cash    total at cost summed two ways, compared  <span class="${rc.cashTie?"ok":"bad"}">${rc.cashTie?"to the cent":"DOES NOT TIE"}</span>\n`+
-   `sales   ${R.counts.salesRows} rows in = ${R.counts.used} used + ${R.counts.refusedSales} refused  <span class="${rc.salesTie?"ok":"bad"}">${rc.salesTie?"ties":"DOES NOT TIE"}</span>\n`+
-   `pace    every SKU's 90-day units recomputed by a second route  <span class="${rc.shadowOk?"ok":"bad"}">${rc.shadowOk?"agrees":"DISAGREES"}</span>\n`+
-   `refused inventory ${(rc.refusedShareInv_tenths/10).toFixed(1)}% · sales ${(rc.refusedShareSales_tenths/10).toFixed(1)}%  <span class="${(rc.refusedShareInv_tenths<=100&&rc.refusedShareSales_tenths<=100)?"ok":"bad"}">${(rc.refusedShareInv_tenths<=100&&rc.refusedShareSales_tenths<=100)?"within tolerance":"over 10% — do not trust"}</span>`;
+   `<div class="row"><span class="k">rows</span><span class="t">${R.counts.invRows} inventory in = ${R.counts.dead} dead + ${R.counts.slow} slow + ${R.counts.healthy} healthy + ${R.counts.out} out + ${R.counts.refusedInv} refused</span>${ok(rc.rowsTie,"✓ ties","✗ DOES NOT TIE")}</div>`+
+   `<div class="row"><span class="k">cash</span><span class="t">total at cost summed two ways, compared</span>${ok(rc.cashTie,"✓ to the cent","✗ DOES NOT TIE")}</div>`+
+   `<div class="row"><span class="k">sales</span><span class="t">${R.counts.salesRows} rows in = ${R.counts.used} used + ${R.counts.refusedSales} refused</span>${ok(rc.salesTie,"✓ ties","✗ DOES NOT TIE")}</div>`+
+   `<div class="row"><span class="k">pace</span><span class="t">every SKU's 90-day units recomputed by a second route</span>${ok(rc.shadowOk,"✓ agrees","✗ DISAGREES")}</div>`+
+   `<div class="row"><span class="k">refused</span><span class="t">inventory ${(rc.refusedShareInv_tenths/10).toFixed(1)}% · sales ${(rc.refusedShareSales_tenths/10).toFixed(1)}%</span>${ok(shareOk,"✓ within tolerance","✗ over 10% — do not trust")}</div>`;
   window.__done=true;
+  return true;
 }
-$("sample").addEventListener("click",()=>{$("icsv").value=SAMPLE_I;$("scsv").value=SAMPLE_S;$("fict").style.display="inline-block";window.__done=false;run();});
-$("go").addEventListener("click",()=>{window.__done=false;run();});
+function jump(){if(window.innerWidth<900){const t=$("banner").style.display==="block"?$("banner"):$("okcard");if(t&&t.scrollIntoView)t.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});}}
+function loaded(which,name,text){
+  $(which==="i"?"state_i":"state_s").textContent="✓ "+name+" · "+Math.max(0,text.trim().split(/\r?\n/).length-1)+" rows";
+  $(which==="i"?"drop_i":"drop_s").classList.add("loaded");
+}
+function wire(input,drop,which){
+  const read=f=>{const rd=new FileReader();rd.onload=()=>{$(which==="i"?"icsv":"scsv").value=rd.result;loaded(which,f.name,rd.result);
+    if($("icsv").value.trim()&&$("scsv").value.trim()){window.__done=false;if(run())jump();}
+    else say("Now drop in the "+(which==="i"?"sales":"inventory")+" file.");};rd.readAsText(f);};
+  $(input).addEventListener("change",e=>{const f=e.target.files[0];if(f)read(f);});
+  ["dragenter","dragover"].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.add("over")}));
+  ["dragleave","drop"].forEach(ev=>$(drop).addEventListener(ev,e=>{e.preventDefault();$(drop).classList.remove("over")}));
+  $(drop).addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)read(f);});
+}
+wire("file_i","drop_i","i");wire("file_s","drop_s","s");
+$("sample").addEventListener("click",()=>{$("icsv").value=SAMPLE_I;$("scsv").value=SAMPLE_S;$("fict").style.display="inline-block";
+  loaded("i","foxglove-inventory.csv",SAMPLE_I);loaded("s","foxglove-sales.csv",SAMPLE_S);window.__done=false;if(run())jump();});
+$("go").addEventListener("click",()=>{window.__done=false;if(run())jump();});
 for(const id of ["s_dead","s_slow","s_carry","s_md"]) $(id).addEventListener("change",()=>{if(LAST){window.__done=false;run();}});
 $("dl").addEventListener("click",()=>{
-  if(!LAST||!LAST.recon.trusted){alert("Count first (a run the page refuses to trust has nothing to download).");return;}
+  if(!LAST||!LAST.recon.trusted){say("Count first (a run the page refuses to trust has nothing to download).");return;}
   const rows=[["SKU","Item","Category","On hand","Cash at cost","Last sale","Days since","Sold last 90d","Cover days","Class"]].concat(
     LAST.skus.map(l=>[l.sku,l.item,l.category,l.onHand,(l.cash/100).toFixed(2),l.lastSaleText||"never",l.daysSince==null?"":l.daysSince,l.units90,l.coverDays==null?"":l.coverDays,l.class]));
   const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
   const b=new Blob([csv],{type:"text/csv"});const u=URL.createObjectURL(b);
-  const a=document.createElement("a");a.href=u;a.download="dead_stock_count.csv";a.click();URL.revokeObjectURL(u);
+  const a=document.createElement("a");a.href=u;a.download="dead_stock_count.csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
 });
+$("print").addEventListener("click",()=>window.print());
+$("theme").addEventListener("click",()=>{const d=document.documentElement;
+  d.dataset.theme=(d.dataset.theme==="dark"||(!d.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches))?"light":"dark";});
 window.__loaded=true;
-</script></body></html>
+</script>
+</body></html>

@@ -18,12 +18,12 @@ WHAT'S IN THIS FOLDER
                              returns never subtract, vanishing unknown-SKU rows)
 
 HOW TO USE IT ON YOUR OWN SHOP
-1. Open Dead_Stock_Counter.html. Click "Load the sample shop" to see it work.
+1. Open Dead_Stock_Counter.html. Press "Try the sample business" to see it work.
 2. Export your inventory as a CSV with columns: SKU, Item, Category, On Hand, Unit Cost,
    Unit Price.
 3. Export your sales as a CSV with columns: Date, SKU, Qty. A negative Qty is a return.
    Most POS systems can produce both in a couple of clicks.
-4. Paste both, set the four judgments (quiet days that count as dead, months of cover that
+4. Drop in both files (or paste them), set the four judgments (quiet days that count as dead, months of cover that
    count as slow, your carrying rate, your markdown), and walk the shop with the list.
 
 If your export names its columns differently, hand your file and PROMPTS.txt's first prompt
